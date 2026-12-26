@@ -15,14 +15,14 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
-<link rel="stylesheet" href="style.css?v=3">
-<script type="module" src="app.js?v=3"></script>
+<link rel="stylesheet" href="style.css?v=4">
+<script type="module" src="app.js?v=4"></script>
 </head>
 <body>
 <main>
   <h1>Capturez</h1>
   <label for="text">First line is the title. The rest is notes.</label>
-  <textarea id="text" rows="7" autocapitalize="sentences"></textarea>
+  <textarea id="text" rows="7" autocapitalize="sentences" autofocus></textarea>
   <div class="buttons">
     <button id="work" type="button">Work task</button>
     <button id="life" type="button">Life task</button>
@@ -45,11 +45,16 @@
     </div>
   </form>
   <p id="status" role="status"></p>
-  <button id="reset" class="quiet" type="button">Restore test text</button>
+  <button id="clear" class="quiet" type="button">Clear</button>
+  <section id="recent" hidden>
+    <h2>Recent</h2>
+    <ul id="recent-list"></ul>
+  </section>
   <details id="settings">
     <summary>Settings</summary>
     <p>Asana tokens stay on this device.</p>
     <div id="accounts"></div>
+    <button id="refresh" class="quiet" type="button">Refresh app</button>
   </details>
   <template id="account">
     <form class="account" autocomplete="off">

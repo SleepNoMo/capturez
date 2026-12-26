@@ -24,3 +24,10 @@ select { margin-top: 8px; }
 #event-form label { margin: 10px 0 0; }
 #event-form input { margin-top: 4px; min-width: 0; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+#clear { padding: 0 4px; }
+ul { list-style: none; margin: 0; padding: 0; }
+li { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); }
+li > div { min-width: 0; padding: 8px 0; }
+li button { flex: none; }
+.title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#recent h2 { margin: 12px 0 8px; }

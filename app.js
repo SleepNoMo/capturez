@@ -1,10 +1,11 @@
-import { splitText, dailyNoteLink, newNoteLink, calendarLink, localStamp } from './links.js?v=3';
-import { parseEvent } from './parse-event.js?v=3';
-import { getWorkspaces, createTask } from './asana.js?v=3';
+import { splitText, dailyNoteLink, newNoteLink, calendarLink, localStamp } from './links.js?v=4';
+import { parseEvent } from './parse-event.js?v=4';
+import { getWorkspaces, createTask } from './asana.js?v=4';
+import { addRecent } from './recent.js?v=4';
 
-const TEST_TEXT = 'Test & check "quotes" + 100%\nSecond line #tag';
 const $ = (id) => document.getElementById(id);
 const box = $('text');
+const form = $('event-form');
 const say = (message) => { $('status').textContent = message; };
 
 const load = (id) => JSON.parse(localStorage.getItem(`account.${id}`) ?? 'null');
@@ -23,6 +24,63 @@ function hasText() {
   say('Type something first.');
   box.focus();
   return false;
+}
+
+// Unsent text survives closing the app.
+function setText(text) {
+  box.value = text;
+  localStorage.setItem('draft', text);
+}
+box.addEventListener('input', () => localStorage.setItem('draft', box.value));
+
+// Recent: the app cannot tell whether NotePlan or Calendar really saved
+// something, so the text can always be put back.
+
+const recent = () => JSON.parse(localStorage.getItem('recent') ?? '[]');
+
+function remember(kind) {
+  if (!box.value.trim()) return;
+  const entry = { kind, text: box.value, at: Date.now() };
+  localStorage.setItem('recent', JSON.stringify(addRecent(recent(), entry)));
+  showRecent();
+}
+
+function showRecent() {
+  const list = recent();
+  $('recent').hidden = !list.length;
+  $('recent-list').replaceChildren(...list.map((entry) => {
+    const item = document.createElement('li');
+    const words = document.createElement('div');
+    const title = document.createElement('div');
+    const detail = document.createElement('small');
+    const back = document.createElement('button');
+    title.textContent = splitText(entry.text).title;
+    title.className = 'title';
+    const when = new Date(entry.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    detail.textContent = `${entry.kind} \u00b7 ${when}`;
+    words.append(title, detail);
+    back.type = 'button';
+    back.className = 'quiet';
+    back.textContent = 'Put back';
+    back.setAttribute('aria-label', `Put back ${title.textContent}`);
+    back.addEventListener('click', () => {
+      if (box.value !== entry.text) remember('Not sent');
+      setText(entry.text);
+      form.hidden = true;
+      say('');
+      box.focus();
+    });
+    item.append(words, back);
+    return item;
+  }));
+}
+
+// Moves the text to Recent and empties the box.
+function finish(kind, message) {
+  remember(kind);
+  setText('');
+  form.hidden = true;
+  say(message);
 }
 
 // Sending
@@ -44,8 +102,7 @@ async function sendTask(id, label) {
   say('Sending\u2026');
   try {
     await createTask(account, splitText(box.value));
-    box.value = '';
-    say(`${label} task created in ${account.workspace.name}.`);
+    finish(`${label} task`, `${label} task created in ${account.workspace.name}.`);
   } catch (error) {
     say(error.message);
   } finally {
@@ -60,19 +117,18 @@ $('life').addEventListener('click', () => sendTask('life', 'Life'));
 
 $('daily').addEventListener('click', () => {
   if (!hasText()) return;
-  say('Handed to NotePlan. Check the end of today\u2019s note.');
   open(dailyNoteLink(box.value));
+  finish('Daily note', 'Handed to NotePlan. If it isn\u2019t in today\u2019s note, use Put back.');
 });
 
 $('new').addEventListener('click', () => {
   if (!hasText()) return;
-  say('Handed to NotePlan. Look in your + folder.');
   open(newNoteLink(box.value));
+  finish('New note', 'Handed to NotePlan. If it isn\u2019t in your + folder, use Put back.');
 });
 
 // Event: read the text, show what was found, then hand it over.
 
-const form = $('event-form');
 const field = form.elements;
 let eventNotes = '';
 
@@ -100,22 +156,24 @@ form.addEventListener('submit', (submit) => {
     location: field.location.value.trim(),
     notes: eventNotes,
   }));
-  form.hidden = true;
-  say('Handed to Apple Calendar. Check that the event is there.');
+  finish('Event', 'Handed to Apple Calendar. If it isn\u2019t there, use Put back.');
 });
 
 $('event-cancel').addEventListener('click', () => { form.hidden = true; });
 
-$('reset').addEventListener('click', () => { box.value = TEST_TEXT; form.hidden = true; say(''); });
+$('clear').addEventListener('click', () => {
+  finish('Not sent', '');
+  box.focus();
+});
 
 // Settings
 
 function addAccount(id, label) {
-  const form = $('account').content.cloneNode(true).querySelector('form');
+  const card = $('account').content.cloneNode(true).querySelector('form');
   const [state, input, choice, save, remove] =
-    ['.state', 'input', 'select', '.save', '.remove'].map((s) => form.querySelector(s));
+    ['.state', 'input', 'select', '.save', '.remove'].map((s) => card.querySelector(s));
   let pending = null; // a token waiting for a workspace choice
-  form.querySelector('h2').textContent = label;
+  card.querySelector('h2').textContent = label;
   input.setAttribute('aria-label', `${label} Asana token`);
   choice.setAttribute('aria-label', `${label} workspace`);
 
@@ -128,17 +186,17 @@ function addAccount(id, label) {
     save.textContent = pending ? 'Use this workspace' : 'Test and save';
   }
 
-  function finish(token, workspace) {
+  function connect(token, workspace) {
     store(id, { token, workspace });
     pending = null;
     input.value = '';
     show();
   }
 
-  form.addEventListener('submit', async (event) => {
+  card.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (pending) {
-      finish(pending.token, pending.workspaces[choice.selectedIndex]);
+      connect(pending.token, pending.workspaces[choice.selectedIndex]);
       return;
     }
     const token = input.value.trim();
@@ -150,7 +208,7 @@ function addAccount(id, label) {
       if (!workspaces.length) {
         show('This account has no workspace.');
       } else if (workspaces.length === 1) {
-        finish(token, workspaces[0]);
+        connect(token, workspaces[0]);
       } else {
         pending = { token, workspaces };
         choice.replaceChildren(...workspaces.map((w) => new Option(w.name)));
@@ -170,9 +228,15 @@ function addAccount(id, label) {
   });
 
   show();
-  $('accounts').append(form);
+  $('accounts').append(card);
 }
 
-box.value = TEST_TEXT;
+$('refresh').addEventListener('click', () => {
+  if (navigator.onLine) location.reload();
+  else say('You are offline. Try again once you are connected.');
+});
+
+box.value = localStorage.getItem('draft') ?? '';
+showRecent();
 addAccount('work', 'Work');
 addAccount('life', 'Life');

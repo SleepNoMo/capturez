@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getWorkspaces, createTask } from '../asana.js';
+import { getWorkspaces, getProjects, createTask } from '../asana.js';
 
 const reply = (status, body) => async () => new Response(JSON.stringify(body), { status });
 const account = { token: 'fake-secret', workspace: { gid: '11', name: 'W' } };
@@ -36,4 +36,29 @@ test('a lost connection or server error warns the task may exist, with no retry'
       (e) => e.mayExist && /may already exist/.test(e.message) && !e.message.includes('fake-secret'));
     assert.equal(calls, 1);
   }
+});
+
+test('sends project and due date only when chosen', async () => {
+  let body;
+  const fetcher = async (url, init) => { body = JSON.parse(init.body).data; return reply(201, { data: { gid: '5' } })(); };
+  await createTask(account, { ...task, project: '77', due: '2026-12-28' }, { fetcher });
+  assert.deepEqual([body.projects, body.due_on], [['77'], '2026-12-28']);
+  await createTask(account, { ...task, project: undefined, due: '' }, { fetcher });
+  assert.ok(!('projects' in body) && !('due_on' in body));
+});
+
+test('lists projects past the first 100, active only, by name', async () => {
+  const urls = [];
+  const page = (from, n) => Array.from({ length: n }, (_, i) => ({ gid: String(from + i), name: `P${String(999 - from - i)}` }));
+  const fetcher = async (url) => {
+    urls.push(new URL(url).searchParams);
+    return reply(200, urls.length === 1
+      ? { data: page(0, 100), next_page: { offset: 'a+b=' } }
+      : { data: page(100, 30), next_page: null })();
+  };
+  const list = await getProjects(account, { fetcher });
+  assert.equal(list.length, 130);
+  assert.equal(list[0].name, 'P870');
+  assert.deepEqual(urls.map((u) => [u.get('workspace'), u.get('archived'), u.get('offset')]),
+    [['11', 'false', null], ['11', 'false', 'a+b=']]);
 });

@@ -1,11 +1,12 @@
-import { splitText, dailyNoteLink, newNoteLink, calendarLink, localStamp } from './links.js?v=4';
-import { parseEvent } from './parse-event.js?v=4';
-import { getWorkspaces, createTask } from './asana.js?v=4';
-import { addRecent } from './recent.js?v=4';
+import { splitText, dailyNoteLink, newNoteLink, calendarLink, localStamp, dueDate } from './links.js?v=5';
+import { parseEvent } from './parse-event.js?v=5';
+import { getWorkspaces, getProjects, createTask } from './asana.js?v=5';
+import { addRecent } from './recent.js?v=5';
 
 const $ = (id) => document.getElementById(id);
 const box = $('text');
 const form = $('event-form');
+const taskForm = $('task-form');
 const say = (message) => { $('status').textContent = message; };
 
 const load = (id) => JSON.parse(localStorage.getItem(`account.${id}`) ?? 'null');
@@ -66,7 +67,7 @@ function showRecent() {
     back.addEventListener('click', () => {
       if (box.value !== entry.text) remember('Not sent');
       setText(entry.text);
-      form.hidden = true;
+      closeForms();
       say('');
       box.focus();
     });
@@ -75,34 +76,49 @@ function showRecent() {
   }));
 }
 
+function closeForms() {
+  form.hidden = true;
+  closeOptions();
+}
+
 // Moves the text to Recent and empties the box.
 function finish(kind, message) {
   remember(kind);
   setText('');
-  form.hidden = true;
+  closeForms();
   say(message);
 }
 
 // Sending
 
+const LABELS = { work: 'Work', life: 'Life' };
 let sending = false;
 
-async function sendTask(id, label) {
-  if (sending || !hasText()) return;
+function accountFor(id) {
   const account = load(id);
   if (!account) {
     $('settings').open = true;
-    say(`Add your ${label} token in Settings first.`);
-    return;
+    say(`Add your ${LABELS[id]} token in Settings first.`);
   }
+  return account;
+}
+
+async function sendTask(id) {
+  if (sending || !hasText()) return;
+  const account = accountFor(id);
+  if (!account) return;
+  const label = LABELS[id];
+  // Options apply only while this account's options are open.
+  const chosen = optionsFor === id ? readOptions() : {};
+  if (!chosen) return;
   const buttons = document.querySelectorAll('button');
   sending = true;
   box.readOnly = true;
   buttons.forEach((b) => { b.disabled = true; });
   say('Sending\u2026');
   try {
-    await createTask(account, splitText(box.value));
-    finish(`${label} task`, `${label} task created in ${account.workspace.name}.`);
+    await createTask(account, { ...splitText(box.value), project: chosen.project?.gid, due: chosen.due });
+    finish(`${label} task`, `${label} task created in ${chosen.project?.name ?? account.workspace.name}${chosen.dueText ?? ''}.`);
   } catch (error) {
     say(error.message);
   } finally {
@@ -112,8 +128,107 @@ async function sendTask(id, label) {
   }
 }
 
-$('work').addEventListener('click', () => sendTask('work', 'Work'));
-$('life').addEventListener('click', () => sendTask('life', 'Life'));
+for (const id of Object.keys(LABELS)) {
+  $(id).addEventListener('click', () => sendTask(id));
+  $(`${id}-options`).addEventListener('click', () => {
+    if (optionsFor === id) closeOptions();
+    else openOptions(id);
+  });
+}
+
+// Task options: project and due date for one task.
+
+let optionsFor = null;
+let project = null;
+
+function openOptions(id) {
+  const account = accountFor(id);
+  if (!account) return;
+  closeForms();
+  optionsFor = id;
+  $('task-heading').textContent = `${LABELS[id]} task options`;
+  taskForm.hidden = false;
+  say('');
+  showProjects();
+  if (!savedProjects(id)) updateProjects();
+  taskForm.scrollIntoView({ block: 'nearest' });
+}
+
+function closeOptions() {
+  optionsFor = null;
+  project = null;
+  taskForm.reset();
+  taskForm.hidden = true;
+  $('due-date').hidden = true;
+}
+
+const savedProjects = (id) => JSON.parse(localStorage.getItem(`projects.${id}`) ?? 'null');
+
+function showProjects() {
+  const words = $('project-search').value.toLowerCase().split(/\s+/).filter(Boolean);
+  const all = savedProjects(optionsFor) ?? [];
+  const matches = all.filter((p) => words.every((w) => p.name.toLowerCase().includes(w)));
+  // The current choice stays in view even when the search leaves it out.
+  if (project && !matches.some((p) => p.gid === project.gid)) matches.unshift(project);
+  $('projects').replaceChildren(...[null, ...matches].map((p) => {
+    const row = document.createElement('label');
+    const radio = document.createElement('input');
+    radio.type = 'radio';
+    radio.name = 'project';
+    radio.checked = p?.gid === project?.gid;
+    radio.addEventListener('change', () => { project = p; });
+    row.append(radio, p ? p.name : 'My Tasks (no project)');
+    return row;
+  }));
+}
+
+async function updateProjects() {
+  const id = optionsFor;
+  const account = load(id);
+  const state = (message) => { if (optionsFor === id) $('projects-state').textContent = message; };
+  state('Loading projects\u2026');
+  $('projects-refresh').disabled = true;
+  try {
+    const list = await getProjects(account);
+    if (load(id)?.token !== account.token) return; // the token changed meanwhile
+    localStorage.setItem(`projects.${id}`, JSON.stringify(list));
+    if (optionsFor === id) {
+      if (project && !list.some((p) => p.gid === project.gid)) project = null;
+      showProjects();
+    }
+    state(list.length ? '' : 'No projects found.');
+  } catch (error) {
+    state(error.message);
+  } finally {
+    $('projects-refresh').disabled = false;
+  }
+}
+
+// The chosen project and due date, or null when a date still has to be picked.
+function readOptions() {
+  const choice = taskForm.elements.due.value;
+  const due = dueDate(choice, $('due-date').value, new Date());
+  if (choice === 'pick' && !due) {
+    say('Pick a due date first.');
+    return null;
+  }
+  const day = due && new Date(`${due}T12:00`).toLocaleDateString([], { month: 'short', day: 'numeric' });
+  return { project, due, dueText: due ? `, due ${day}` : '' };
+}
+
+taskForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  sendTask(optionsFor);
+});
+taskForm.addEventListener('change', () => {
+  $('due-date').hidden = taskForm.elements.due.value !== 'pick';
+});
+$('project-search').addEventListener('input', showProjects);
+$('project-search').addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') event.preventDefault(); // searching must not send
+});
+$('projects-refresh').addEventListener('click', updateProjects);
+$('task-cancel').addEventListener('click', closeOptions);
 
 $('daily').addEventListener('click', () => {
   if (!hasText()) return;
@@ -134,6 +249,7 @@ let eventNotes = '';
 
 $('event').addEventListener('click', () => {
   if (!hasText()) return;
+  closeForms();
   const event = parseEvent(box.value);
   const [date, time] = localStamp(event.start).split(' ');
   field.title.value = event.title;
@@ -161,9 +277,10 @@ form.addEventListener('submit', (submit) => {
 
 $('event-cancel').addEventListener('click', () => { form.hidden = true; });
 
-$('clear').addEventListener('click', () => {
+// Refresh: start over with an empty box and the newest version of the app.
+$('refresh').addEventListener('click', () => {
   finish('Not sent', '');
-  box.focus();
+  if (navigator.onLine) location.reload();
 });
 
 // Settings
@@ -187,6 +304,8 @@ function addAccount(id, label) {
   }
 
   function connect(token, workspace) {
+    localStorage.removeItem(`projects.${id}`);
+    if (optionsFor === id) closeOptions();
     store(id, { token, workspace });
     pending = null;
     input.value = '';
@@ -223,6 +342,8 @@ function addAccount(id, label) {
 
   remove.addEventListener('click', () => {
     localStorage.removeItem(`account.${id}`);
+    localStorage.removeItem(`projects.${id}`);
+    if (optionsFor === id) closeOptions();
     pending = null;
     show();
   });
@@ -231,12 +352,6 @@ function addAccount(id, label) {
   $('accounts').append(card);
 }
 
-$('refresh').addEventListener('click', () => {
-  if (navigator.onLine) location.reload();
-  else say('You are offline. Try again once you are connected.');
-});
-
 box.value = localStorage.getItem('draft') ?? '';
 showRecent();
-addAccount('work', 'Work');
-addAccount('life', 'Life');
+for (const [id, label] of Object.entries(LABELS)) addAccount(id, label);

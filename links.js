@@ -35,6 +35,14 @@ export function localStamp(d) {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
+// Due date as YYYY-MM-DD in the phone's own time zone, or '' for none.
+export function dueDate(choice, picked, now) {
+  if (choice === 'pick') return picked;
+  if (choice !== 'today' && choice !== 'tomorrow') return '';
+  const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + (choice === 'tomorrow' ? 1 : 0));
+  return localStamp(day).slice(0, 10);
+}
+
 // Runs the "CaptureZ Event" shortcut, which adds the event to Apple Calendar.
 export function calendarLink({ title, start, minutes, location, notes }) {
   const end = new Date(start.getTime() + minutes * 60000);

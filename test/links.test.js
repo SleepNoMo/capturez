@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { splitText, boldTitle, dailyNoteLink, newNoteLink, nextHalfHour, calendarLink } from '../links.js';
+import { splitText, boldTitle, dailyNoteLink, newNoteLink, nextHalfHour, calendarLink, dueDate } from '../links.js';
 
 const TEXT = 'Test & check "quotes" + 100%\nSecond line #tag';
 
@@ -52,4 +52,12 @@ test('calendar link carries every field, across midnight', () => {
   assert.ok(url.startsWith('shortcuts://run-shortcut?name=CaptureZ%20Event&input=text&text='));
   assert.deepEqual(JSON.parse(decodeURIComponent(url.split('&text=')[1])),
     { title: 'A & "B" + 100%', start: '2026-12-31 23:30', end: '2027-01-01 00:30', location: 'C #1', notes: 'x\ny' });
+});
+
+test('due dates use the local day, even late at night', () => {
+  const late = new Date(2026, 11, 31, 23, 50);
+  assert.equal(dueDate('today', '', late), '2026-12-31');
+  assert.equal(dueDate('tomorrow', '', late), '2027-01-01');
+  assert.equal(dueDate('pick', '2027-02-03', late), '2027-02-03');
+  assert.equal(dueDate('', '2027-02-03', late), '');
 });

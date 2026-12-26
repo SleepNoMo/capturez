@@ -30,17 +30,31 @@ async function call(path, token, { body, fetcher = fetch, timeout = 20000 } = {}
   if (response.status >= 500) throw creating ? lost() : new AsanaError('Asana is having trouble. Try again later.');
   if (!response.ok) throw new AsanaError(`Asana refused: ${data?.errors?.[0]?.message ?? `error ${response.status}`}`);
   if (!data?.data) throw lost();
-  return data.data;
+  return data;
 }
 
 export async function getWorkspaces(token, options) {
-  const me = await call('/users/me?opt_fields=workspaces.name', token, options);
-  return (me.workspaces ?? []).map(({ gid, name }) => ({ gid, name }));
+  const { data } = await call('/users/me?opt_fields=workspaces.name', token, options);
+  return (data.workspaces ?? []).map(({ gid, name }) => ({ gid, name }));
 }
 
-export async function createTask({ token, workspace }, { title, notes }, options) {
-  return call('/tasks', token, {
-    ...options,
-    body: { name: title, notes, assignee: 'me', workspace: workspace.gid },
-  });
+// Every active project in the account's workspace, across all pages, by name.
+export async function getProjects({ token, workspace }, options) {
+  const projects = [];
+  let offset = '';
+  do {
+    const page = await call(`/projects?workspace=${encodeURIComponent(workspace.gid)}` +
+      '&archived=false&opt_fields=name&limit=100' +
+      (offset && `&offset=${encodeURIComponent(offset)}`), token, options);
+    projects.push(...page.data.map(({ gid, name }) => ({ gid, name })));
+    offset = page.next_page?.offset ?? '';
+  } while (offset);
+  return projects.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export async function createTask({ token, workspace }, { title, notes, project, due }, options) {
+  const body = { name: title, notes, assignee: 'me', workspace: workspace.gid };
+  if (project) body.projects = [project];
+  if (due) body.due_on = due;
+  return (await call('/tasks', token, { ...options, body })).data;
 }

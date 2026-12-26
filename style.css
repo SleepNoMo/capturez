@@ -20,14 +20,26 @@ h2 { font-size: 18px; margin: 0; }
 .state { margin: 4px 0 8px; }
 input, select { width: 100%; min-height: 48px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--box); color: inherit; font: inherit; }
 select { margin-top: 8px; }
-#event-form { margin-top: 20px; }
+#event-form, #task-form { margin-top: 20px; }
 #event-form label { margin: 10px 0 0; }
 #event-form input { margin-top: 4px; min-width: 0; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-#clear { padding: 0 4px; }
 ul { list-style: none; margin: 0; padding: 0; }
 li { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--line); }
 li > div { min-width: 0; padding: 8px 0; }
 li button { flex: none; }
 .title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #recent h2 { margin: 12px 0 8px; }
+header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+header h1 { margin: 0; }
+.outline { min-height: 44px; padding: 0 16px; border: 2px solid var(--accent); background: none; color: var(--accent); }
+.split { display: grid; grid-template-columns: 1fr 48px; gap: 6px; }
+.split button { padding: 0 4px; }
+fieldset { min-width: 0; margin: 14px 0 0; padding: 0; border: 0; }
+legend { padding: 0; margin-bottom: 4px; }
+#projects { max-height: 220px; overflow-y: auto; margin-top: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--box); }
+#projects label, .choices label { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; }
+#projects label { padding: 6px 12px; }
+#projects-state { margin: 4px 0 0; }
+.choices { display: grid; grid-template-columns: 1fr 1fr; }
+input[type=radio] { flex: none; width: 20px; min-height: 20px; height: 20px; margin: 0; accent-color: var(--accent); }

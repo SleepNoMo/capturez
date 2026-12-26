@@ -15,21 +15,54 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
-<link rel="stylesheet" href="style.css?v=4">
-<script type="module" src="app.js?v=4"></script>
+<link rel="stylesheet" href="style.css?v=5">
+<script type="module" src="app.js?v=5"></script>
 </head>
 <body>
 <main>
-  <h1>Capturez</h1>
+  <header>
+    <h1>Capturez</h1>
+    <button id="refresh" class="outline" type="button">Refresh</button>
+  </header>
   <label for="text">First line is the title. The rest is notes.</label>
   <textarea id="text" rows="7" autocapitalize="sentences" autofocus></textarea>
   <div class="buttons">
-    <button id="work" type="button">Work task</button>
-    <button id="life" type="button">Life task</button>
+    <div class="split">
+      <button id="work" type="button">Work task</button>
+      <button id="work-options" type="button" aria-label="Work task options">…</button>
+    </div>
+    <div class="split">
+      <button id="life" type="button">Life task</button>
+      <button id="life-options" type="button" aria-label="Life task options">…</button>
+    </div>
     <button id="daily" type="button">Daily note</button>
     <button id="new" type="button">New note</button>
     <button id="event" class="wide" type="button">Event</button>
   </div>
+  <form id="task-form" hidden>
+    <h2 id="task-heading"></h2>
+    <fieldset>
+      <legend>Project</legend>
+      <input id="project-search" type="search" placeholder="Search projects" aria-label="Search projects" autocomplete="off">
+      <div id="projects"></div>
+      <p id="projects-state" role="status"></p>
+      <button id="projects-refresh" class="quiet" type="button">Update project list</button>
+    </fieldset>
+    <fieldset>
+      <legend>Due date</legend>
+      <div class="choices">
+        <label><input type="radio" name="due" value="" checked> None</label>
+        <label><input type="radio" name="due" value="today"> Today</label>
+        <label><input type="radio" name="due" value="tomorrow"> Tomorrow</label>
+        <label><input type="radio" name="due" value="pick"> Pick a date</label>
+      </div>
+      <input id="due-date" type="date" aria-label="Due date" hidden>
+    </fieldset>
+    <div class="buttons">
+      <button type="submit">Send</button>
+      <button id="task-cancel" type="button">Cancel</button>
+    </div>
+  </form>
   <form id="event-form" hidden>
     <h2>Check the event</h2>
     <label>Name <input name="title" required></label>
@@ -45,7 +78,6 @@
     </div>
   </form>
   <p id="status" role="status"></p>
-  <button id="clear" class="quiet" type="button">Clear</button>
   <section id="recent" hidden>
     <h2>Recent</h2>
     <ul id="recent-list"></ul>
@@ -54,7 +86,6 @@
     <summary>Settings</summary>
     <p>Asana tokens stay on this device.</p>
     <div id="accounts"></div>
-    <button id="refresh" class="quiet" type="button">Refresh app</button>
   </details>
   <template id="account">
     <form class="account" autocomplete="off">

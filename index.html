@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src https://app.asana.com; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Capturez">
+<meta name="theme-color" content="#f5f5f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b1d1f" media="(prefers-color-scheme: dark)">
+<title>Capturez</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css?v=3">
+<script type="module" src="app.js?v=3"></script>
+</head>
+<body>
+<main>
+  <h1>Capturez</h1>
+  <label for="text">First line is the title. The rest is notes.</label>
+  <textarea id="text" rows="7" autocapitalize="sentences"></textarea>
+  <div class="buttons">
+    <button id="work" type="button">Work task</button>
+    <button id="life" type="button">Life task</button>
+    <button id="daily" type="button">Daily note</button>
+    <button id="new" type="button">New note</button>
+    <button id="event" class="wide" type="button">Event</button>
+  </div>
+  <form id="event-form" hidden>
+    <h2>Check the event</h2>
+    <label>Name <input name="title" required></label>
+    <div class="pair">
+      <label>Date <input name="date" type="date" required></label>
+      <label>Start <input name="time" type="time" required></label>
+    </div>
+    <label>Length in minutes <input name="minutes" type="number" min="1" step="1" inputmode="numeric" required></label>
+    <label>Location <input name="location"></label>
+    <div class="buttons">
+      <button type="submit">Add to Calendar</button>
+      <button id="event-cancel" type="button">Cancel</button>
+    </div>
+  </form>
+  <p id="status" role="status"></p>
+  <button id="reset" class="quiet" type="button">Restore test text</button>
+  <details id="settings">
+    <summary>Settings</summary>
+    <p>Asana tokens stay on this device.</p>
+    <div id="accounts"></div>
+  </details>
+  <template id="account">
+    <form class="account" autocomplete="off">
+      <h2></h2>
+      <p class="state" role="status"></p>
+      <input type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Asana token">
+      <select hidden></select>
+      <div class="buttons">
+        <button class="save" type="submit">Test and save</button>
+        <button class="remove" type="button">Remove</button>
+      </div>
+    </form>
+  </template>
+</main>
+</body>
+</html>

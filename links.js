@@ -1,0 +1,44 @@
+// Builds the links that hand text to NotePlan and Apple Calendar.
+
+export function splitText(text) {
+  const [title, ...rest] = text.replace(/\r\n?/g, '\n').trim().split('\n');
+  return { title: title.trim(), notes: rest.join('\n').trimEnd() };
+}
+
+// Bolds the title, keeping any leading list, task, quote or heading marker outside the bold.
+export function boldTitle(title) {
+  const [, marker, words] = title.match(/^((?:(?:#{1,6}|[-*+>]|\d+[.)])\s+(?:\[.\]\s+)?)*)(.*)$/);
+  return !words || words.includes('**') ? title : `${marker}**${words}**`;
+}
+
+export function dailyNoteLink(text) {
+  const { title, notes } = splitText(text);
+  const body = notes ? `${boldTitle(title)}\n${notes}` : boldTitle(title);
+  return 'noteplan://x-callback-url/addText?noteDate=today&mode=append&openNote=no&text=' +
+    encodeURIComponent(body);
+}
+
+export function newNoteLink(text) {
+  const { title, notes } = splitText(text);
+  return `noteplan://x-callback-url/addNote?noteTitle=${encodeURIComponent(title)}` +
+    (notes ? `&text=${encodeURIComponent(notes)}` : '') + '&folder=%2B&openNote=no'; // the "+" inbox folder
+}
+
+export function nextHalfHour(now) {
+  const start = new Date(now);
+  start.setMinutes(start.getMinutes() < 30 ? 30 : 60, 0, 0);
+  return start;
+}
+
+export function localStamp(d) {
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+// Runs the "CaptureZ Event" shortcut, which adds the event to Apple Calendar.
+export function calendarLink({ title, start, minutes, location, notes }) {
+  const end = new Date(start.getTime() + minutes * 60000);
+  const event = { title, start: localStamp(start), end: localStamp(end), location, notes };
+  return 'shortcuts://run-shortcut?name=CaptureZ%20Event&input=text&text=' +
+    encodeURIComponent(JSON.stringify(event));
+}

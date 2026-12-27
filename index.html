@@ -15,13 +15,13 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
-<link rel="stylesheet" href="style.css?v=8">
-<script src="theme.js?v=8"></script>
-<link rel="modulepreload" href="links.js?v=8">
-<link rel="modulepreload" href="parse-event.js?v=8">
-<link rel="modulepreload" href="asana.js?v=8">
-<link rel="modulepreload" href="recent.js?v=8">
-<script type="module" src="app.js?v=8"></script>
+<link rel="stylesheet" href="style.css?v=9">
+<script src="theme.js?v=9"></script>
+<link rel="modulepreload" href="links.js?v=9">
+<link rel="modulepreload" href="parse-event.js?v=9">
+<link rel="modulepreload" href="asana.js?v=9">
+<link rel="modulepreload" href="recent.js?v=9">
+<script type="module" src="app.js?v=9"></script>
 </head>
 <body>
 <main>
@@ -30,19 +30,11 @@
       <h1>EZGrab</h1>
       <p>A simple capture tool</p>
     </div>
-    <fieldset id="theme">
-      <legend>Colors</legend>
-      <label title="Light"><input type="radio" name="theme" value="light" aria-label="Light"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.5 1.5M11.5 11.5 13 13M3 13l1.5-1.5M11.5 4.5 13 3"/></svg></label>
-      <label title="Dark"><input type="radio" name="theme" value="dark" aria-label="Dark"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 10A6 6 0 0 1 6 2.5a6 6 0 1 0 7.5 7.5z"/></svg></label>
-      <label title="Same as the system"><input type="radio" name="theme" value="system" aria-label="Same as the system"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="8.5" rx="1"/><path d="M5.5 14h5"/></svg></label>
-    </fieldset>
+    <label id="keep" title="Keep open: the window stays after each capture"><input id="keep-open" type="checkbox" role="switch" aria-label="Keep open after each capture"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 1.5h5M6.5 1.5v4.5L4 9v1h8V9L9.5 6V1.5M8 10v4.5"/></svg></label>
     <button id="refresh" class="outline" type="button">Refresh</button>
   </header>
   <textarea id="text" rows="5" aria-label="What to capture" placeholder="First line is the title. The rest is notes." autocapitalize="sentences" autofocus></textarea>
-  <div class="above">
-    <h2 class="group">Send to</h2>
-    <label id="keep" title="Off: the window closes after each capture. On: it stays for the next one."><input id="keep-open" type="checkbox" role="switch"> Keep open</label>
-  </div>
+  <h2 class="group">Send to</h2>
   <div class="buttons send">
     <div class="split">
       <button id="work" type="button">Work task</button>
@@ -109,7 +101,13 @@
   </section>
   <details id="settings">
     <summary>Settings</summary>
-    <p>EZGrab 1.3. Asana tokens stay on this device.</p>
+    <p>EZGrab 1.4. Asana tokens stay on this device.</p>
+    <fieldset id="theme">
+      <legend>Colors</legend>
+      <label><input type="radio" name="theme" value="light"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.5 1.5M11.5 11.5 13 13M3 13l1.5-1.5M11.5 4.5 13 3"/></svg>Light</label>
+      <label><input type="radio" name="theme" value="dark"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 10A6 6 0 0 1 6 2.5a6 6 0 1 0 7.5 7.5z"/></svg>Dark</label>
+      <label><input type="radio" name="theme" value="system"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="8.5" rx="1"/><path d="M5.5 14h5"/></svg>System</label>
+    </fieldset>
     <div id="accounts"></div>
   </details>
   <template id="account">

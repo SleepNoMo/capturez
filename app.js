@@ -1,7 +1,7 @@
-import { splitText, dailyNoteLink, newNoteLink, calendarLink, inboxLink, localStamp, dueDate } from './links.js?v=8';
-import { parseEvent } from './parse-event.js?v=8';
-import { getWorkspaces, getProjects, getInbox, createTask } from './asana.js?v=8';
-import { addRecent } from './recent.js?v=8';
+import { splitText, dailyNoteLink, newNoteLink, calendarLink, inboxLink, localStamp, dueDate } from './links.js?v=9';
+import { parseEvent } from './parse-event.js?v=9';
+import { getWorkspaces, getProjects, getInbox, createTask } from './asana.js?v=9';
+import { addRecent } from './recent.js?v=9';
 
 const $ = (id) => document.getElementById(id);
 const box = $('text');

@@ -1,6 +1,6 @@
 // Reads name, date, time, length and location out of plain text. Everything it
 // guesses is shown in a form before it goes to the calendar.
-import { splitText, nextHalfHour } from './links.js?v=8';
+import { splitText, nextHalfHour } from './links.js?v=9';
 
 const DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];

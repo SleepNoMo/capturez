@@ -1,7 +1,7 @@
-import { splitText, dailyNoteLink, newNoteLink, calendarLink, inboxLink, localStamp, dueDate } from './links.js?v=6';
-import { parseEvent } from './parse-event.js?v=6';
-import { getWorkspaces, getProjects, getInbox, createTask } from './asana.js?v=6';
-import { addRecent } from './recent.js?v=6';
+import { splitText, dailyNoteLink, newNoteLink, calendarLink, inboxLink, localStamp, dueDate } from './links.js?v=7';
+import { parseEvent } from './parse-event.js?v=7';
+import { getWorkspaces, getProjects, getInbox, createTask } from './asana.js?v=7';
+import { addRecent } from './recent.js?v=7';
 
 const $ = (id) => document.getElementById(id);
 const box = $('text');
@@ -147,8 +147,8 @@ async function sendTask(id) {
   buttons.forEach((b) => { b.disabled = true; });
   say('Sending\u2026');
   try {
-    await createTask(account, { ...splitText(box.value), project: chosen.project?.gid, due: chosen.due });
-    finish(`${label} task`, `${label} task created in ${chosen.project?.name ?? account.workspace.name}${chosen.dueText ?? ''}.`);
+    await createTask(account, { ...splitText(box.value), project: chosen.project?.gid, section: savedInbox(id)?.section, due: chosen.due });
+    finish(`${label} task`, `${label} task created in ${chosen.project?.name ?? inboxName(id)}${chosen.dueText ?? ''}.`);
     countInbox(id);
     closeSoon();
   } catch (error) {
@@ -172,6 +172,8 @@ for (const id of Object.keys(LABELS)) {
 // give a web page no way to count, so those are links only.
 
 const savedInbox = (id) => JSON.parse(localStorage.getItem(`inbox.${id}`) ?? 'null');
+const inboxName = (id) => (savedInbox(id)?.section ? 'your INBOX' : 'My Tasks');
+const showAccount = {}; // redraws an account's line in Settings
 
 function showInbox(id) {
   const link = $(`inbox-${id}`);
@@ -181,7 +183,7 @@ function showInbox(id) {
   link.target = saved ? '_blank' : '';
   link.rel = 'noopener';
   link.title = saved
-    ? `${saved.count} open ${LABELS[id]} tasks with no project, as of ${new Date(saved.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}`
+    ? `${saved.count} open in ${saved.section ? 'INBOX' : 'My Tasks with no project'}, as of ${new Date(saved.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}`
     : load(id) ? 'Not counted yet' : `Add your ${LABELS[id]} token in Settings`;
 }
 
@@ -194,6 +196,7 @@ async function countInbox(id) {
     localStorage.setItem(`inbox.${id}`, JSON.stringify({ ...inbox, at: Date.now() }));
   } catch { /* the last count stays, and its time is in the tooltip */ }
   showInbox(id);
+  showAccount[id]?.();
 }
 
 const countInboxes = () => { if (navigator.onLine) Object.keys(LABELS).forEach(countInbox); };
@@ -254,7 +257,7 @@ function showProjects() {
     radio.name = 'project';
     radio.checked = p?.gid === project?.gid;
     radio.addEventListener('change', () => { project = p; });
-    row.append(radio, p ? p.name : 'My Tasks (no project)');
+    row.append(radio, p ? p.name : 'No project');
     return row;
   }));
 }
@@ -396,9 +399,16 @@ function addAccount(id, label) {
   input.setAttribute('aria-label', `${label} Asana token`);
   choice.setAttribute('aria-label', `${label} workspace`);
 
+  // Where new tasks go, once My Tasks has been read.
+  function where() {
+    const inbox = savedInbox(id);
+    if (!inbox) return '';
+    return inbox.section ? ' New tasks go to INBOX in My Tasks.' : ' My Tasks has no section named INBOX, so new tasks go to its first section.';
+  }
+
   function show(message) {
     const account = load(id);
-    state.textContent = message ?? (account ? `Connected to ${account.workspace.name}.` : 'No token yet.');
+    state.textContent = message ?? (account ? `Connected to ${account.workspace.name}.${where()}` : 'No token yet.');
     remove.hidden = !account;
     input.disabled = !!pending;
     choice.hidden = !pending;
@@ -454,6 +464,7 @@ function addAccount(id, label) {
     show();
   });
 
+  showAccount[id] = () => { if (!pending && !save.disabled) show(); };
   show();
   $('accounts').append(card);
 }

@@ -52,23 +52,32 @@ export async function getProjects({ token, workspace }, options) {
   return projects.sort((a, b) => a.name.localeCompare(b.name));
 }
 
-// Open tasks in My Tasks that have no project yet, and the list's own id for its link.
+const isInbox = (section) => /^inbox$/i.test(section?.name?.trim() ?? '');
+
+// How many open tasks wait in the INBOX section of My Tasks, the list's id for
+// its link, and the section's id for new tasks. Without an INBOX section, the
+// count is of the tasks that have no project.
 export async function getInbox({ token, workspace }, options) {
   const list = (await call(`/users/me/user_task_list?workspace=${encodeURIComponent(workspace.gid)}`, token, options)).data.gid;
+  const sections = (await call(`/projects/${encodeURIComponent(list)}/sections?opt_fields=name&limit=100`, token, options)).data;
+  const section = sections.find(isInbox)?.gid ?? '';
   let count = 0;
   let offset = '';
   do {
     const page = await call(`/user_task_lists/${encodeURIComponent(list)}/tasks` +
-      '?completed_since=now&opt_fields=projects,parent&limit=100' +
+      '?completed_since=now&opt_fields=assignee_section,projects,parent&limit=100' +
       (offset && `&offset=${encodeURIComponent(offset)}`), token, options);
-    count += page.data.filter((task) => !task.projects?.length && !task.parent).length;
+    count += page.data.filter((task) => (section
+      ? task.assignee_section?.gid === section
+      : !task.projects?.length && !task.parent)).length;
     offset = page.next_page?.offset ?? '';
   } while (offset);
-  return { list, count };
+  return { list, section, count };
 }
 
-export async function createTask({ token, workspace }, { title, notes, project, due }, options) {
+export async function createTask({ token, workspace }, { title, notes, project, section, due }, options) {
   const body = { name: title, notes, assignee: 'me', workspace: workspace.gid };
+  if (section) body.assignee_section = section;
   if (project) body.projects = [project];
   if (due) body.due_on = due;
   return (await call('/tasks', token, { ...options, body })).data;

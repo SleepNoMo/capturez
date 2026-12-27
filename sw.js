@@ -1,13 +1,13 @@
 // Keeps a saved copy of the app, so it opens without waiting for the network.
 // Change VERSION together with every ?v= number: a new version is saved whole,
 // so a page is never paired with a script from another version.
-const VERSION = 6;
+const VERSION = 7;
 const CACHE = `capturez-${VERSION}`;
 const FILES = [
   './',
   'manifest.webmanifest',
   'icon-180.png',
-  ...['style.css', 'app.js', 'links.js', 'parse-event.js', 'asana.js', 'recent.js'].map((f) => `${f}?v=${VERSION}`),
+  ...['style.css', 'theme.js', 'app.js', 'links.js', 'parse-event.js', 'asana.js', 'recent.js'].map((f) => `${f}?v=${VERSION}`),
 ];
 
 self.addEventListener('install', (event) => {

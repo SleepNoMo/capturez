@@ -15,31 +15,38 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
-<link rel="stylesheet" href="style.css?v=6">
-<link rel="modulepreload" href="links.js?v=6">
-<link rel="modulepreload" href="parse-event.js?v=6">
-<link rel="modulepreload" href="asana.js?v=6">
-<link rel="modulepreload" href="recent.js?v=6">
-<script type="module" src="app.js?v=6"></script>
+<link rel="stylesheet" href="style.css?v=7">
+<script src="theme.js?v=7"></script>
+<link rel="modulepreload" href="links.js?v=7">
+<link rel="modulepreload" href="parse-event.js?v=7">
+<link rel="modulepreload" href="asana.js?v=7">
+<link rel="modulepreload" href="recent.js?v=7">
+<script type="module" src="app.js?v=7"></script>
 </head>
 <body>
 <main>
   <header>
-    <h1>EZGrab</h1>
+    <div>
+      <h1>EZGrab</h1>
+      <p>A simple capture tool</p>
+    </div>
+    <fieldset id="theme">
+      <legend>Colors</legend>
+      <label title="Light"><input type="radio" name="theme" value="light" aria-label="Light"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.5 1.5M11.5 11.5 13 13M3 13l1.5-1.5M11.5 4.5 13 3"/></svg></label>
+      <label title="Dark"><input type="radio" name="theme" value="dark" aria-label="Dark"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 10A6 6 0 0 1 6 2.5a6 6 0 1 0 7.5 7.5z"/></svg></label>
+      <label title="Same as the system"><input type="radio" name="theme" value="system" aria-label="Same as the system"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="8.5" rx="1"/><path d="M5.5 14h5"/></svg></label>
+    </fieldset>
     <button id="refresh" class="outline" type="button">Refresh</button>
   </header>
-  <nav id="inboxes" aria-label="Inboxes">
+  <h2 id="inboxes-title" class="group">Inboxes</h2>
+  <nav id="inboxes" aria-labelledby="inboxes-title">
     <a id="inbox-work"><b>–</b>Work</a>
     <a id="inbox-life"><b>–</b>Life</a>
     <a id="inbox-daily"><b>›</b>Daily</a>
     <a id="inbox-new"><b>›</b>Notes</a>
     <a id="inbox-event"><b>›</b>Events</a>
   </nav>
-  <div class="above">
-    <label for="text">First line is the title. The rest is notes.</label>
-    <label id="keep" title="Off: the window closes after each capture. On: it stays for the next one."><input id="keep-open" type="checkbox" role="switch"> Keep open</label>
-  </div>
-  <textarea id="text" rows="5" autocapitalize="sentences" autofocus></textarea>
+  <h2 class="group">Send to</h2>
   <div class="buttons send">
     <div class="split">
       <button id="work" type="button">Work task</button>
@@ -53,6 +60,11 @@
     <button id="new" type="button">New note</button>
     <button id="event" type="button">Event</button>
   </div>
+  <div class="above">
+    <label for="text">First line is the title. The rest is notes.</label>
+    <label id="keep" title="Off: the window closes after each capture. On: it stays for the next one."><input id="keep-open" type="checkbox" role="switch"> Keep open</label>
+  </div>
+  <textarea id="text" rows="5" autocapitalize="sentences" autofocus></textarea>
   <form id="task-form" hidden>
     <h2 id="task-heading"></h2>
     <fieldset>
@@ -98,7 +110,7 @@
   </section>
   <details id="settings">
     <summary>Settings</summary>
-    <p>EZGrab 1.1. Asana tokens stay on this device.</p>
+    <p>EZGrab 1.2. Asana tokens stay on this device.</p>
     <div id="accounts"></div>
   </details>
   <template id="account">

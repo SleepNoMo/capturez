@@ -1,7 +1,7 @@
-import { splitText, dailyNoteLink, newNoteLink, calendarLink, inboxLink, localStamp, dueDate } from './links.js?v=7';
-import { parseEvent } from './parse-event.js?v=7';
-import { getWorkspaces, getProjects, getInbox, createTask } from './asana.js?v=7';
-import { addRecent } from './recent.js?v=7';
+import { splitText, dailyNoteLink, newNoteLink, calendarLink, inboxLink, localStamp, dueDate } from './links.js?v=8';
+import { parseEvent } from './parse-event.js?v=8';
+import { getWorkspaces, getProjects, getInbox, createTask } from './asana.js?v=8';
+import { addRecent } from './recent.js?v=8';
 
 const $ = (id) => document.getElementById(id);
 const box = $('text');
@@ -100,6 +100,13 @@ $('keep-open').addEventListener('change', () => {
   localStorage.setItem('keepOpen', $('keep-open').checked ? 'yes' : 'no');
   box.focus();
 });
+
+// Coming back to the window puts the cursor in the box, ready for a thought.
+if (closes) {
+  window.addEventListener('focus', () => {
+    if (document.activeElement === document.body) box.focus({ preventScroll: true });
+  });
+}
 
 // Waits a moment so the message can be read. Typing again cancels the close.
 function closeSoon() {

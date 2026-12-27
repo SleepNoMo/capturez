@@ -15,13 +15,13 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
-<link rel="stylesheet" href="style.css?v=7">
-<script src="theme.js?v=7"></script>
-<link rel="modulepreload" href="links.js?v=7">
-<link rel="modulepreload" href="parse-event.js?v=7">
-<link rel="modulepreload" href="asana.js?v=7">
-<link rel="modulepreload" href="recent.js?v=7">
-<script type="module" src="app.js?v=7"></script>
+<link rel="stylesheet" href="style.css?v=8">
+<script src="theme.js?v=8"></script>
+<link rel="modulepreload" href="links.js?v=8">
+<link rel="modulepreload" href="parse-event.js?v=8">
+<link rel="modulepreload" href="asana.js?v=8">
+<link rel="modulepreload" href="recent.js?v=8">
+<script type="module" src="app.js?v=8"></script>
 </head>
 <body>
 <main>
@@ -38,15 +38,11 @@
     </fieldset>
     <button id="refresh" class="outline" type="button">Refresh</button>
   </header>
-  <h2 id="inboxes-title" class="group">Inboxes</h2>
-  <nav id="inboxes" aria-labelledby="inboxes-title">
-    <a id="inbox-work"><b>–</b>Work</a>
-    <a id="inbox-life"><b>–</b>Life</a>
-    <a id="inbox-daily"><b>›</b>Daily</a>
-    <a id="inbox-new"><b>›</b>Notes</a>
-    <a id="inbox-event"><b>›</b>Events</a>
-  </nav>
-  <h2 class="group">Send to</h2>
+  <textarea id="text" rows="5" aria-label="What to capture" placeholder="First line is the title. The rest is notes." autocapitalize="sentences" autofocus></textarea>
+  <div class="above">
+    <h2 class="group">Send to</h2>
+    <label id="keep" title="Off: the window closes after each capture. On: it stays for the next one."><input id="keep-open" type="checkbox" role="switch"> Keep open</label>
+  </div>
   <div class="buttons send">
     <div class="split">
       <button id="work" type="button">Work task</button>
@@ -60,11 +56,6 @@
     <button id="new" type="button">New note</button>
     <button id="event" type="button">Event</button>
   </div>
-  <div class="above">
-    <label for="text">First line is the title. The rest is notes.</label>
-    <label id="keep" title="Off: the window closes after each capture. On: it stays for the next one."><input id="keep-open" type="checkbox" role="switch"> Keep open</label>
-  </div>
-  <textarea id="text" rows="5" autocapitalize="sentences" autofocus></textarea>
   <form id="task-form" hidden>
     <h2 id="task-heading"></h2>
     <fieldset>
@@ -104,13 +95,21 @@
     </div>
   </form>
   <p id="status" role="status"></p>
+  <h2 id="inboxes-title" class="group">Inboxes</h2>
+  <nav id="inboxes" aria-labelledby="inboxes-title">
+    <a id="inbox-work"><b>–</b>Work</a>
+    <a id="inbox-life"><b>–</b>Life</a>
+    <a id="inbox-daily"><b>›</b>Daily</a>
+    <a id="inbox-new"><b>›</b>Notes</a>
+    <a id="inbox-event"><b>›</b>Events</a>
+  </nav>
   <section id="recent" hidden>
     <h2>Recent</h2>
     <ul id="recent-list"></ul>
   </section>
   <details id="settings">
     <summary>Settings</summary>
-    <p>EZGrab 1.2. Asana tokens stay on this device.</p>
+    <p>EZGrab 1.3. Asana tokens stay on this device.</p>
     <div id="accounts"></div>
   </details>
   <template id="account">

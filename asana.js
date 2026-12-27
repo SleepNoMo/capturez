@@ -52,6 +52,21 @@ export async function getProjects({ token, workspace }, options) {
   return projects.sort((a, b) => a.name.localeCompare(b.name));
 }
 
+// Open tasks in My Tasks that have no project yet, and the list's own id for its link.
+export async function getInbox({ token, workspace }, options) {
+  const list = (await call(`/users/me/user_task_list?workspace=${encodeURIComponent(workspace.gid)}`, token, options)).data.gid;
+  let count = 0;
+  let offset = '';
+  do {
+    const page = await call(`/user_task_lists/${encodeURIComponent(list)}/tasks` +
+      '?completed_since=now&opt_fields=projects,parent&limit=100' +
+      (offset && `&offset=${encodeURIComponent(offset)}`), token, options);
+    count += page.data.filter((task) => !task.projects?.length && !task.parent).length;
+    offset = page.next_page?.offset ?? '';
+  } while (offset);
+  return { list, count };
+}
+
 export async function createTask({ token, workspace }, { title, notes, project, due }, options) {
   const body = { name: title, notes, assignee: 'me', workspace: workspace.gid };
   if (project) body.projects = [project];

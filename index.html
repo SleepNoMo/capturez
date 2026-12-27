@@ -8,25 +8,39 @@
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Capturez">
-<meta name="theme-color" content="#f5f5f2" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1b1d1f" media="(prefers-color-scheme: dark)">
-<title>Capturez</title>
+<meta name="apple-mobile-web-app-title" content="EZGrab">
+<meta name="theme-color" content="#f3f6fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1621" media="(prefers-color-scheme: dark)">
+<title>EZGrab</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
-<link rel="stylesheet" href="style.css?v=5">
-<script type="module" src="app.js?v=5"></script>
+<link rel="stylesheet" href="style.css?v=6">
+<link rel="modulepreload" href="links.js?v=6">
+<link rel="modulepreload" href="parse-event.js?v=6">
+<link rel="modulepreload" href="asana.js?v=6">
+<link rel="modulepreload" href="recent.js?v=6">
+<script type="module" src="app.js?v=6"></script>
 </head>
 <body>
 <main>
   <header>
-    <h1>Capturez</h1>
+    <h1>EZGrab</h1>
     <button id="refresh" class="outline" type="button">Refresh</button>
   </header>
-  <label for="text">First line is the title. The rest is notes.</label>
-  <textarea id="text" rows="7" autocapitalize="sentences" autofocus></textarea>
-  <div class="buttons">
+  <nav id="inboxes" aria-label="Inboxes">
+    <a id="inbox-work"><b>–</b>Work</a>
+    <a id="inbox-life"><b>–</b>Life</a>
+    <a id="inbox-daily"><b>›</b>Daily</a>
+    <a id="inbox-new"><b>›</b>Notes</a>
+    <a id="inbox-event"><b>›</b>Events</a>
+  </nav>
+  <div class="above">
+    <label for="text">First line is the title. The rest is notes.</label>
+    <label id="keep" title="Off: the window closes after each capture. On: it stays for the next one."><input id="keep-open" type="checkbox" role="switch"> Keep open</label>
+  </div>
+  <textarea id="text" rows="5" autocapitalize="sentences" autofocus></textarea>
+  <div class="buttons send">
     <div class="split">
       <button id="work" type="button">Work task</button>
       <button id="work-options" type="button" aria-label="Work task options">…</button>
@@ -37,7 +51,7 @@
     </div>
     <button id="daily" type="button">Daily note</button>
     <button id="new" type="button">New note</button>
-    <button id="event" class="wide" type="button">Event</button>
+    <button id="event" type="button">Event</button>
   </div>
   <form id="task-form" hidden>
     <h2 id="task-heading"></h2>
@@ -84,7 +98,7 @@
   </section>
   <details id="settings">
     <summary>Settings</summary>
-    <p>Asana tokens stay on this device.</p>
+    <p>EZGrab 1.1. Asana tokens stay on this device.</p>
     <div id="accounts"></div>
   </details>
   <template id="account">

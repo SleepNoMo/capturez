@@ -1,7 +1,7 @@
-import { splitText, dailyNoteLink, newNoteLink, calendarLink, localStamp, dueDate } from './links.js?v=5';
-import { parseEvent } from './parse-event.js?v=5';
-import { getWorkspaces, getProjects, createTask } from './asana.js?v=5';
-import { addRecent } from './recent.js?v=5';
+import { splitText, dailyNoteLink, newNoteLink, calendarLink, inboxLink, localStamp, dueDate } from './links.js?v=6';
+import { parseEvent } from './parse-event.js?v=6';
+import { getWorkspaces, getProjects, getInbox, createTask } from './asana.js?v=6';
+import { addRecent } from './recent.js?v=6';
 
 const $ = (id) => document.getElementById(id);
 const box = $('text');
@@ -89,6 +89,36 @@ function finish(kind, message) {
   say(message);
 }
 
+// Closing: on a computer the window closes after a capture, unless Keep open is
+// on. A browser allows that only while the window has a single page in its
+// history, so nothing here may add one. Phones have no window to close.
+
+const closes = navigator.maxTouchPoints === 0;
+$('keep').hidden = !closes;
+$('keep-open').checked = localStorage.getItem('keepOpen') === 'yes';
+$('keep-open').addEventListener('change', () => {
+  localStorage.setItem('keepOpen', $('keep-open').checked ? 'yes' : 'no');
+  box.focus();
+});
+
+// Waits a moment so the message can be read. Typing again cancels the close.
+function closeSoon() {
+  if (!closes || $('keep-open').checked) return;
+  setTimeout(() => { if (!box.value && !$('keep-open').checked) window.close(); }, 700);
+}
+
+// NotePlan and Shortcuts give no answer, so the window waits until one of them
+// comes to the front. If neither does, it stays open with its message showing.
+function closeAfterHandoff() {
+  const left = () => { stop(); closeSoon(); };
+  const stop = () => {
+    window.removeEventListener('blur', left);
+    clearTimeout(limit);
+  };
+  const limit = setTimeout(stop, 10000);
+  window.addEventListener('blur', left);
+}
+
 // Sending
 
 const LABELS = { work: 'Work', life: 'Life' };
@@ -119,6 +149,8 @@ async function sendTask(id) {
   try {
     await createTask(account, { ...splitText(box.value), project: chosen.project?.gid, due: chosen.due });
     finish(`${label} task`, `${label} task created in ${chosen.project?.name ?? account.workspace.name}${chosen.dueText ?? ''}.`);
+    countInbox(id);
+    closeSoon();
   } catch (error) {
     say(error.message);
   } finally {
@@ -135,6 +167,51 @@ for (const id of Object.keys(LABELS)) {
     else openOptions(id);
   });
 }
+
+// Inboxes: where captures wait. Asana can be counted; NotePlan and Calendar
+// give a web page no way to count, so those are links only.
+
+const savedInbox = (id) => JSON.parse(localStorage.getItem(`inbox.${id}`) ?? 'null');
+
+function showInbox(id) {
+  const link = $(`inbox-${id}`);
+  const saved = load(id) && savedInbox(id);
+  link.firstElementChild.textContent = saved ? saved.count : '\u2013';
+  link.href = inboxLink(id, saved ?? {}) || '#settings';
+  link.target = saved ? '_blank' : '';
+  link.rel = 'noopener';
+  link.title = saved
+    ? `${saved.count} open ${LABELS[id]} tasks with no project, as of ${new Date(saved.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}`
+    : load(id) ? 'Not counted yet' : `Add your ${LABELS[id]} token in Settings`;
+}
+
+async function countInbox(id) {
+  const account = load(id);
+  if (!account) { showInbox(id); return; }
+  try {
+    const inbox = await getInbox(account);
+    if (load(id)?.token !== account.token) return; // the token changed meanwhile
+    localStorage.setItem(`inbox.${id}`, JSON.stringify({ ...inbox, at: Date.now() }));
+  } catch { /* the last count stays, and its time is in the tooltip */ }
+  showInbox(id);
+}
+
+const countInboxes = () => { if (navigator.onLine) Object.keys(LABELS).forEach(countInbox); };
+
+for (const id of Object.keys(LABELS)) {
+  showInbox(id);
+  $(`inbox-${id}`).addEventListener('click', (event) => {
+    if (savedInbox(id)) return;
+    event.preventDefault(); // a jump within the page would add to the history
+    if (!load(id)) $('settings').open = true;
+    $('settings').scrollIntoView({ block: 'nearest' });
+  });
+}
+for (const kind of ['daily', 'new', 'event']) {
+  $(`inbox-${kind}`).href = inboxLink(kind, { touch: navigator.maxTouchPoints > 0 });
+}
+countInboxes();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) countInboxes(); });
 
 // Task options: project and due date for one task.
 
@@ -233,12 +310,14 @@ $('task-cancel').addEventListener('click', closeOptions);
 $('daily').addEventListener('click', () => {
   if (!hasText()) return;
   open(dailyNoteLink(box.value));
+  closeAfterHandoff();
   finish('Daily note', 'Handed to NotePlan. If it isn\u2019t in today\u2019s note, use Put back.');
 });
 
 $('new').addEventListener('click', () => {
   if (!hasText()) return;
   open(newNoteLink(box.value));
+  closeAfterHandoff();
   finish('New note', 'Handed to NotePlan. If it isn\u2019t in your + folder, use Put back.');
 });
 
@@ -272,16 +351,39 @@ form.addEventListener('submit', (submit) => {
     location: field.location.value.trim(),
     notes: eventNotes,
   }));
+  closeAfterHandoff();
   finish('Event', 'Handed to Apple Calendar. If it isn\u2019t there, use Put back.');
 });
 
 $('event-cancel').addEventListener('click', () => { form.hidden = true; });
 
 // Refresh: start over with an empty box and the newest version of the app.
-$('refresh').addEventListener('click', () => {
+$('refresh').addEventListener('click', async () => {
   finish('Not sent', '');
-  if (navigator.onLine) location.reload();
+  if (!navigator.onLine) return;
+  say('Refreshing\u2026');
+  try { await useNewestVersion(); } catch { /* the saved copy still works */ }
+  location.reload();
 });
+
+// The app opens from a saved copy (sw.js). A newer copy is saved in the
+// background and takes over at the next start, or at once on Refresh.
+async function useNewestVersion() {
+  const saved = await navigator.serviceWorker?.getRegistration();
+  if (!saved) return;
+  await saved.update();
+  const next = saved.installing ?? saved.waiting;
+  if (!next) return;
+  await new Promise((done) => {
+    const check = () => {
+      if (next.state === 'installed') next.postMessage('take over');
+      if (next.state === 'activated' || next.state === 'redundant') done();
+    };
+    next.addEventListener('statechange', check);
+    setTimeout(done, 8000);
+    check();
+  });
+}
 
 // Settings
 
@@ -306,7 +408,9 @@ function addAccount(id, label) {
   function connect(token, workspace) {
     localStorage.removeItem(`projects.${id}`);
     if (optionsFor === id) closeOptions();
+    localStorage.removeItem(`inbox.${id}`);
     store(id, { token, workspace });
+    countInbox(id);
     pending = null;
     input.value = '';
     show();
@@ -343,6 +447,8 @@ function addAccount(id, label) {
   remove.addEventListener('click', () => {
     localStorage.removeItem(`account.${id}`);
     localStorage.removeItem(`projects.${id}`);
+    localStorage.removeItem(`inbox.${id}`);
+    showInbox(id);
     if (optionsFor === id) closeOptions();
     pending = null;
     show();
@@ -355,3 +461,4 @@ function addAccount(id, label) {
 box.value = localStorage.getItem('draft') ?? '';
 showRecent();
 for (const [id, label] of Object.entries(LABELS)) addAccount(id, label);
+navigator.serviceWorker?.register('sw.js').catch(() => {}); // without it, the app loads from the network

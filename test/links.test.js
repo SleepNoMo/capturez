@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { splitText, boldTitle, dailyNoteLink, newNoteLink, nextHalfHour, calendarLink, dueDate } from '../links.js';
+import { splitText, boldTitle, dailyNoteLink, newNoteLink, nextHalfHour, calendarLink, dueDate, inboxLink } from '../links.js';
 
 const TEXT = 'Test & check "quotes" + 100%\nSecond line #tag';
 
@@ -60,4 +60,12 @@ test('due dates use the local day, even late at night', () => {
   assert.equal(dueDate('tomorrow', '', late), '2027-01-01');
   assert.equal(dueDate('pick', '2027-02-03', late), '2027-02-03');
   assert.equal(dueDate('', '2027-02-03', late), '');
+});
+
+test('each inbox link opens where that capture lands', () => {
+  assert.equal(inboxLink('work', { list: '40' }), 'https://app.asana.com/0/40/list');
+  assert.equal(inboxLink('life'), '');
+  assert.equal(inboxLink('new'), 'noteplan://x-callback-url/openView?folder=%2B');
+  assert.equal(inboxLink('event', { touch: true }), 'calshow://');
+  assert.equal(inboxLink('event'), 'ical://');
 });

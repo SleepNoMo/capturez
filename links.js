@@ -24,6 +24,14 @@ export function newNoteLink(text) {
     (notes ? `&text=${encodeURIComponent(notes)}` : '') + '&folder=%2B&openNote=no'; // the "+" inbox folder
 }
 
+// Where each kind of capture lands. Asana's My Tasks has its own id per account.
+export function inboxLink(kind, { list, touch } = {}) {
+  if (kind === 'daily') return 'noteplan://x-callback-url/openNote?noteDate=today';
+  if (kind === 'new') return 'noteplan://x-callback-url/openView?folder=%2B';
+  if (kind === 'event') return touch ? 'calshow://' : 'ical://';
+  return list ? `https://app.asana.com/0/${list}/list` : '';
+}
+
 export function nextHalfHour(now) {
   const start = new Date(now);
   start.setMinutes(start.getMinutes() < 30 ? 30 : 60, 0, 0);

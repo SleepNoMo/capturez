@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getWorkspaces, getProjects, createTask } from '../asana.js';
+import { getWorkspaces, getProjects, getInbox, createTask } from '../asana.js';
 
 const reply = (status, body) => async () => new Response(JSON.stringify(body), { status });
 const account = { token: 'fake-secret', workspace: { gid: '11', name: 'W' } };
@@ -61,4 +61,18 @@ test('lists projects past the first 100, active only, by name', async () => {
   assert.equal(list[0].name, 'P870');
   assert.deepEqual(urls.map((u) => [u.get('workspace'), u.get('archived'), u.get('offset')]),
     [['11', 'false', null], ['11', 'false', 'a+b=']]);
+});
+
+test('the inbox counts open tasks with no project, across pages', async () => {
+  const urls = [];
+  const pages = [
+    { data: { gid: '40' } },
+    { data: [{ projects: [] }, { projects: [{ gid: '2' }] }, { projects: [], parent: { gid: '7' } }], next_page: { offset: 'abc' } },
+    { data: [{ projects: [], parent: null }], next_page: null },
+  ];
+  const fetcher = async (url) => { urls.push(url); return reply(200, pages[urls.length - 1])(); };
+  assert.deepEqual(await getInbox(account, { fetcher }), { list: '40', count: 2 });
+  assert.match(urls[0], /\/users\/me\/user_task_list\?workspace=11$/);
+  assert.match(urls[1], /\/user_task_lists\/40\/tasks\?completed_since=now/);
+  assert.match(urls[2], /&offset=abc$/);
 });

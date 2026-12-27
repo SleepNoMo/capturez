@@ -61,7 +61,7 @@ button:disabled { opacity: .5; cursor: default; }
 [hidden] { display: none !important; }
 #event-form, #task-form, #recent, #settings { padding: 12px; border: 1px solid var(--soft); border-radius: 10px; background: var(--box); }
 #event-form, #task-form, #settings { margin-top: 10px; }
-#settings { padding-block: 0; }
+#recent, #settings { padding-block: 0; }
 summary { padding: 11px 0; cursor: pointer; color: var(--accent); font-size: 15px; font-weight: 600; }
 .account { margin: 0 0 28px; }
 .state { margin: 4px 0 8px; }
@@ -74,7 +74,6 @@ li > div { min-width: 0; padding: 6px 0; }
 li button { flex: none; }
 li small { color: var(--muted); font-size: 13px; }
 .title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#recent h2 { margin: 0 0 6px; }
 .split { display: grid; grid-template-columns: 1fr 44px; gap: 3px; }
 .split button { padding: 0 4px; }
 .split button:first-child { border-radius: 8px 3px 3px 8px; }

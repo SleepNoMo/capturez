@@ -1,7 +1,7 @@
-import { splitText, dailyNoteLink, newNoteLink, calendarLink, reminderLink, inboxLink, localStamp, dueDate } from './links.js?v=10';
-import { parseEvent } from './parse-event.js?v=10';
-import { getWorkspaces, getProjects, getInbox, createTask } from './asana.js?v=10';
-import { addRecent } from './recent.js?v=10';
+import { splitText, dailyNoteLink, newNoteLink, calendarLink, reminderLink, inboxLink, localStamp, dueDate } from './links.js?v=11';
+import { parseEvent } from './parse-event.js?v=11';
+import { getWorkspaces, getProjects, getInbox, createTask } from './asana.js?v=11';
+import { addRecent } from './recent.js?v=11';
 
 const $ = (id) => document.getElementById(id);
 const box = $('text');
@@ -321,14 +321,14 @@ $('daily').addEventListener('click', () => {
   if (!hasText()) return;
   open(dailyNoteLink(box.value));
   closeAfterHandoff();
-  finish('Daily note', 'Handed to NotePlan. If it isn\u2019t in today\u2019s note, use Put back.');
+  finish('Daily note', 'Handed to NotePlan. If it isn\u2019t in today\u2019s note, open Recent and press Put back.');
 });
 
 $('new').addEventListener('click', () => {
   if (!hasText()) return;
   open(newNoteLink(box.value));
   closeAfterHandoff();
-  finish('New note', 'Handed to NotePlan. If it isn\u2019t in your + folder, use Put back.');
+  finish('New note', 'Handed to NotePlan. If it isn\u2019t in your + folder, open Recent and press Put back.');
 });
 
 // Event: read the text, show what was found, then hand it over as a calendar
@@ -376,7 +376,7 @@ form.addEventListener('submit', (submit) => {
   };
   open(reminder ? reminderLink(details) : calendarLink(details));
   closeAfterHandoff();
-  finish(reminder ? 'Reminder' : 'Event', `Handed to Apple ${reminder ? 'Reminders' : 'Calendar'}. If it isn\u2019t there, use Put back.`);
+  finish(reminder ? 'Reminder' : 'Event', `Handed to Apple ${reminder ? 'Reminders' : 'Calendar'}. If it isn\u2019t there, open Recent and press Put back.`);
 });
 
 $('event-cancel').addEventListener('click', () => { form.hidden = true; });

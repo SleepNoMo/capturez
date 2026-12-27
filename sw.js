@@ -1,7 +1,7 @@
 // Keeps a saved copy of the app, so it opens without waiting for the network.
 // Change VERSION together with every ?v= number: a new version is saved whole,
 // so a page is never paired with a script from another version.
-const VERSION = 9;
+const VERSION = 10;
 const CACHE = `capturez-${VERSION}`;
 const FILES = [
   './',

@@ -1,7 +1,7 @@
-import { splitText, dailyNoteLink, newNoteLink, calendarLink, inboxLink, localStamp, dueDate } from './links.js?v=9';
-import { parseEvent } from './parse-event.js?v=9';
-import { getWorkspaces, getProjects, getInbox, createTask } from './asana.js?v=9';
-import { addRecent } from './recent.js?v=9';
+import { splitText, dailyNoteLink, newNoteLink, calendarLink, reminderLink, inboxLink, localStamp, dueDate } from './links.js?v=10';
+import { parseEvent } from './parse-event.js?v=10';
+import { getWorkspaces, getProjects, getInbox, createTask } from './asana.js?v=10';
+import { addRecent } from './recent.js?v=10';
 
 const $ = (id) => document.getElementById(id);
 const box = $('text');
@@ -331,10 +331,20 @@ $('new').addEventListener('click', () => {
   finish('New note', 'Handed to NotePlan. If it isn\u2019t in your + folder, use Put back.');
 });
 
-// Event: read the text, show what was found, then hand it over.
+// Event: read the text, show what was found, then hand it over as a calendar
+// event or as a reminder.
 
 const field = form.elements;
 let eventNotes = '';
+
+function showKind() {
+  const reminder = field.kind.value === 'reminder';
+  $('length').hidden = reminder;
+  field.minutes.disabled = reminder; // a hidden field must not block sending
+  $('time-label').textContent = reminder ? 'Alert at' : 'Start';
+  $('event-add').textContent = reminder ? 'Add to Reminders' : 'Add to Calendar';
+}
+$('kind').addEventListener('change', showKind);
 
 $('event').addEventListener('click', () => {
   if (!hasText()) return;
@@ -347,6 +357,8 @@ $('event').addEventListener('click', () => {
   field.minutes.value = event.minutes;
   field.location.value = event.location;
   eventNotes = event.notes;
+  field.kind.value = 'event';
+  showKind();
   form.hidden = false;
   say('');
   form.scrollIntoView({ block: 'nearest' });
@@ -354,15 +366,17 @@ $('event').addEventListener('click', () => {
 
 form.addEventListener('submit', (submit) => {
   submit.preventDefault();
-  open(calendarLink({
+  const reminder = field.kind.value === 'reminder';
+  const details = {
     title: field.title.value.trim(),
     start: new Date(`${field.date.value}T${field.time.value}`),
     minutes: Number(field.minutes.value),
     location: field.location.value.trim(),
     notes: eventNotes,
-  }));
+  };
+  open(reminder ? reminderLink(details) : calendarLink(details));
   closeAfterHandoff();
-  finish('Event', 'Handed to Apple Calendar. If it isn\u2019t there, use Put back.');
+  finish(reminder ? 'Reminder' : 'Event', `Handed to Apple ${reminder ? 'Reminders' : 'Calendar'}. If it isn\u2019t there, use Put back.`);
 });
 
 $('event-cancel').addEventListener('click', () => { form.hidden = true; });

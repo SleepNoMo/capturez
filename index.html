@@ -15,13 +15,13 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
-<link rel="stylesheet" href="style.css?v=9">
-<script src="theme.js?v=9"></script>
-<link rel="modulepreload" href="links.js?v=9">
-<link rel="modulepreload" href="parse-event.js?v=9">
-<link rel="modulepreload" href="asana.js?v=9">
-<link rel="modulepreload" href="recent.js?v=9">
-<script type="module" src="app.js?v=9"></script>
+<link rel="stylesheet" href="style.css?v=10">
+<script src="theme.js?v=10"></script>
+<link rel="modulepreload" href="links.js?v=10">
+<link rel="modulepreload" href="parse-event.js?v=10">
+<link rel="modulepreload" href="asana.js?v=10">
+<link rel="modulepreload" href="recent.js?v=10">
+<script type="module" src="app.js?v=10"></script>
 </head>
 <body>
 <main>
@@ -73,16 +73,20 @@
     </div>
   </form>
   <form id="event-form" hidden>
-    <h2>Check the event</h2>
+    <h2>Check the details</h2>
+    <fieldset id="kind" aria-label="What to make">
+      <label><input type="radio" name="kind" value="event" checked>Calendar event</label>
+      <label><input type="radio" name="kind" value="reminder">Reminder</label>
+    </fieldset>
     <label>Name <input name="title" required></label>
     <div class="pair">
       <label>Date <input name="date" type="date" required></label>
-      <label>Start <input name="time" type="time" required></label>
+      <label><span id="time-label">Start</span> <input name="time" type="time" required></label>
     </div>
-    <label>Length in minutes <input name="minutes" type="number" min="1" step="1" inputmode="numeric" required></label>
+    <label id="length">Length in minutes <input name="minutes" type="number" min="1" step="1" inputmode="numeric" required></label>
     <label>Location <input name="location"></label>
     <div class="buttons">
-      <button type="submit">Add to Calendar</button>
+      <button id="event-add" type="submit">Add to Calendar</button>
       <button id="event-cancel" type="button">Cancel</button>
     </div>
   </form>
@@ -101,7 +105,7 @@
   </section>
   <details id="settings">
     <summary>Settings</summary>
-    <p>EZGrab 1.4. Asana tokens stay on this device.</p>
+    <p>EZGrab 1.5. Asana tokens stay on this device.</p>
     <fieldset id="theme">
       <legend>Colors</legend>
       <label><input type="radio" name="theme" value="light"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.5 1.5M11.5 11.5 13 13M3 13l1.5-1.5M11.5 4.5 13 3"/></svg>Light</label>

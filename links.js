@@ -51,6 +51,15 @@ export function dueDate(choice, picked, now) {
   return localStamp(day).slice(0, 10);
 }
 
+// Runs the "EZGrab Reminder" shortcut, which adds an alert to Apple Reminders.
+// A reminder has no location field there, so the place goes at the top of its notes.
+export function reminderLink({ title, start, location, notes }) {
+  const place = location && !notes.includes(location) ? `Location: ${location}` : '';
+  const reminder = { title, at: localStamp(start), notes: [place, notes].filter(Boolean).join('\n') };
+  return 'shortcuts://run-shortcut?name=EZGrab%20Reminder&input=text&text=' +
+    encodeURIComponent(JSON.stringify(reminder));
+}
+
 // Runs the "CaptureZ Event" shortcut, which adds the event to Apple Calendar.
 export function calendarLink({ title, start, minutes, location, notes }) {
   const end = new Date(start.getTime() + minutes * 60000);

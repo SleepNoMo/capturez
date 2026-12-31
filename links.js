@@ -11,11 +11,12 @@ export function boldTitle(title) {
   return !words || words.includes('**') ? title : `${marker}**${words}**`;
 }
 
-export function dailyNoteLink(text) {
+// The date is YYYY-MM-DD, or left out for today. NotePlan wants it without dashes.
+export function dailyNoteLink(text, date = '') {
   const { title, notes } = splitText(text);
   const body = notes ? `${boldTitle(title)}\n${notes}` : boldTitle(title);
-  return 'noteplan://x-callback-url/addText?noteDate=today&mode=append&openNote=no&text=' +
-    encodeURIComponent(body);
+  return `noteplan://x-callback-url/addText?noteDate=${date.replaceAll('-', '') || 'today'}` +
+    `&mode=append&openNote=no&text=${encodeURIComponent(body)}`;
 }
 
 export function newNoteLink(text) {
@@ -43,12 +44,16 @@ export function localStamp(d) {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
+// The day a number of days from now, as YYYY-MM-DD in the phone's own time zone.
+export function dayFromNow(days, now) {
+  return localStamp(new Date(now.getFullYear(), now.getMonth(), now.getDate() + days)).slice(0, 10);
+}
+
 // Due date as YYYY-MM-DD in the phone's own time zone, or '' for none.
 export function dueDate(choice, picked, now) {
   if (choice === 'pick') return picked;
   if (choice !== 'today' && choice !== 'tomorrow') return '';
-  const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + (choice === 'tomorrow' ? 1 : 0));
-  return localStamp(day).slice(0, 10);
+  return dayFromNow(choice === 'tomorrow' ? 1 : 0, now);
 }
 
 // Runs the "EZGrab Reminder" shortcut, which adds an alert to Apple Reminders.

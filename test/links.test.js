@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { splitText, boldTitle, dailyNoteLink, newNoteLink, nextHalfHour, calendarLink, dueDate, inboxLink } from '../links.js';
+import { splitText, boldTitle, dailyNoteLink, newNoteLink, nextHalfHour, calendarLink, dueDate, dayFromNow, inboxLink } from '../links.js';
 
 const TEXT = 'Test & check "quotes" + 100%\nSecond line #tag';
 
@@ -16,6 +16,18 @@ test('daily note bolds the title and keeps the rest exactly', () => {
   assert.equal(param(url, 'text'), '**Test & check "quotes" + 100%**\nSecond line #tag');
   assert.equal(param(dailyNoteLink('Title\n\n  - indented'), 'text'), '**Title**\n\n  - indented');
   assert.equal(param(dailyNoteLink('\n\nOnly\n'), 'text'), '**Only**');
+});
+
+test('daily note can go to another day, and is today otherwise', () => {
+  assert.equal(param(dailyNoteLink('Call', '2027-03-04'), 'noteDate'), '20270304');
+  assert.equal(param(dailyNoteLink('Call', '2027-03-04'), 'text'), '**Call**');
+  assert.equal(param(dailyNoteLink('Call', ''), 'noteDate'), 'today');
+});
+
+test('days from now cross months, years and clock changes', () => {
+  assert.equal(dayFromNow(0, new Date(2026, 11, 31, 23, 50)), '2026-12-31');
+  assert.equal(dayFromNow(3, new Date(2026, 11, 31, 23, 50)), '2027-01-03');
+  assert.equal(dayFromNow(2, new Date(2027, 2, 13, 23, 50)), '2027-03-15');
 });
 
 test('bold goes after list, task and heading markers, and is never doubled', () => {

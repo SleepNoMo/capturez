@@ -1,12 +1,13 @@
-import { splitText, dailyNoteLink, newNoteLink, calendarLink, reminderLink, inboxLink, localStamp, dueDate } from './links.js?v=11';
-import { parseEvent } from './parse-event.js?v=11';
-import { getWorkspaces, getProjects, getInbox, createTask } from './asana.js?v=11';
-import { addRecent } from './recent.js?v=11';
+import { splitText, dailyNoteLink, newNoteLink, calendarLink, reminderLink, inboxLink, localStamp, dueDate, dayFromNow } from './links.js?v=12';
+import { parseEvent } from './parse-event.js?v=12';
+import { getWorkspaces, getProjects, getInbox, createTask } from './asana.js?v=12';
+import { addRecent } from './recent.js?v=12';
 
 const $ = (id) => document.getElementById(id);
 const box = $('text');
 const form = $('event-form');
 const taskForm = $('task-form');
+const dailyForm = $('daily-form');
 const say = (message) => { $('status').textContent = message; };
 
 const load = (id) => JSON.parse(localStorage.getItem(`account.${id}`) ?? 'null');
@@ -79,6 +80,7 @@ function showRecent() {
 function closeForms() {
   form.hidden = true;
   closeOptions();
+  closeDaily();
 }
 
 // Moves the text to Recent and empties the box.
@@ -317,12 +319,70 @@ $('project-search').addEventListener('keydown', (event) => {
 $('projects-refresh').addEventListener('click', updateProjects);
 $('task-cancel').addEventListener('click', closeOptions);
 
-$('daily').addEventListener('click', () => {
-  if (!hasText()) return;
-  open(dailyNoteLink(box.value));
-  closeAfterHandoff();
-  finish('Daily note', 'Handed to NotePlan. If it isn\u2019t in today\u2019s note, open Recent and press Put back.');
+// Daily note: today, unless its options are open with another day chosen.
+
+let dailyOpened = ''; // the day the options were opened, which their choices count from
+
+function closeDaily() {
+  dailyForm.reset();
+  dailyForm.hidden = true;
+  $('daily-date').hidden = true;
+}
+
+$('daily-options').addEventListener('click', () => {
+  if (!dailyForm.hidden) { closeDaily(); return; }
+  closeForms();
+  const now = new Date();
+  dailyOpened = dayFromNow(0, now);
+  for (const days of [2, 3]) {
+    const weekday = new Date(`${dayFromNow(days, now)}T12:00`).toLocaleDateString([], { weekday: 'long' });
+    dailyForm.querySelector(`[value="${days}"] + span`).textContent = weekday;
+  }
+  $('daily-date').min = dailyOpened;
+  dailyForm.hidden = false;
+  say('');
+  dailyForm.scrollIntoView({ block: 'nearest' });
 });
+
+// Left open past midnight, the choices would name the wrong days.
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && !dailyForm.hidden && dailyOpened !== dayFromNow(0, new Date())) closeDaily();
+});
+
+function sendDaily() {
+  if (!hasText()) return;
+  const today = dayFromNow(0, new Date());
+  const choice = dailyForm.elements.day.value;
+  const date = choice === 'pick' ? $('daily-date').value : dayFromNow(Number(choice), new Date());
+  if (!date || date < today) {
+    say(date ? 'Pick today or a later date.' : 'Pick a date first.');
+    return;
+  }
+  if (date === today) {
+    open(dailyNoteLink(box.value));
+    closeAfterHandoff();
+    finish('Daily note', 'Handed to NotePlan for today. If it isn\u2019t in today\u2019s note, open Recent and press Put back.');
+    return;
+  }
+  const day = new Date(`${date}T12:00`).toLocaleDateString([], {
+    weekday: 'short', month: 'short', day: 'numeric',
+    ...(date.slice(0, 4) !== today.slice(0, 4) && { year: 'numeric' }),
+  });
+  open(dailyNoteLink(box.value, date));
+  closeAfterHandoff();
+  finish(`Daily note for ${day}`, `Handed to NotePlan for ${day}. If it isn\u2019t in that day\u2019s note, open Recent and press Put back.`);
+}
+
+$('daily').addEventListener('click', sendDaily);
+dailyForm.noValidate = true; // sendDaily checks the date and says what is wrong
+dailyForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  sendDaily();
+});
+dailyForm.addEventListener('change', () => {
+  $('daily-date').hidden = dailyForm.elements.day.value !== 'pick';
+});
+$('daily-cancel').addEventListener('click', closeDaily);
 
 $('new').addEventListener('click', () => {
   if (!hasText()) return;

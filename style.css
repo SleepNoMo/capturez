@@ -43,14 +43,16 @@ textarea { display: block; width: 100%; padding: 10px 12px; border: 1px solid va
 textarea::placeholder { color: var(--muted); opacity: 1; }
 textarea:focus { border-color: var(--accent); }
 .buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-.send { grid-template-columns: repeat(6, 1fr); margin: 0; }
-.send > * { grid-column: span 2; }
-.send > .split { grid-column: span 3; }
+.send { grid-template-columns: repeat(12, 1fr); margin: 0; }
+.send > .split { grid-column: span 6; }
+.send > .split:has(#daily) { grid-column: span 5; }
+#new { grid-column: span 4; }
+#event { grid-column: span 3; }
 button { min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--box); color: inherit; font-size: 15px; cursor: pointer; }
 button[type=submit] { border-color: var(--work); background: var(--work); color: #fff; }
 #work, #work-options { border-color: var(--work); background: var(--work); color: #fff; }
 #life, #life-options { border-color: var(--life); background: var(--life); color: #fff; }
-#task-cancel, #event-cancel, .remove { background: none; color: inherit; }
+#task-cancel, #daily-cancel, #event-cancel, .remove { background: none; color: inherit; }
 .quiet { border: 0; padding: 0; background: none; color: var(--accent); font-size: 14px; }
 .outline { border: 0; background: none; color: #c3d0e2; font-size: 14px; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -59,8 +61,8 @@ textarea:focus-visible, input:focus-visible, select:focus-visible { outline-colo
 #status { min-height: 1.4em; margin: 8px 0; font-size: 14px; font-weight: 600; }
 button:disabled { opacity: .5; cursor: default; }
 [hidden] { display: none !important; }
-#event-form, #task-form, #recent, #settings { padding: 12px; border: 1px solid var(--soft); border-radius: 10px; background: var(--box); }
-#event-form, #task-form, #settings { margin-top: 10px; }
+#event-form, #task-form, #daily-form, #recent, #settings { padding: 12px; border: 1px solid var(--soft); border-radius: 10px; background: var(--box); }
+#event-form, #task-form, #daily-form, #settings { margin-top: 10px; }
 #recent, #settings { padding-block: 0; }
 summary { padding: 11px 0; cursor: pointer; color: var(--accent); font-size: 15px; font-weight: 600; }
 .account { margin: 0 0 28px; }

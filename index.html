@@ -15,13 +15,13 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
-<link rel="stylesheet" href="style.css?v=11">
-<script src="theme.js?v=11"></script>
-<link rel="modulepreload" href="links.js?v=11">
-<link rel="modulepreload" href="parse-event.js?v=11">
-<link rel="modulepreload" href="asana.js?v=11">
-<link rel="modulepreload" href="recent.js?v=11">
-<script type="module" src="app.js?v=11"></script>
+<link rel="stylesheet" href="style.css?v=12">
+<script src="theme.js?v=12"></script>
+<link rel="modulepreload" href="links.js?v=12">
+<link rel="modulepreload" href="parse-event.js?v=12">
+<link rel="modulepreload" href="asana.js?v=12">
+<link rel="modulepreload" href="recent.js?v=12">
+<script type="module" src="app.js?v=12"></script>
 </head>
 <body>
 <main>
@@ -44,7 +44,10 @@
       <button id="life" type="button">Life task</button>
       <button id="life-options" type="button" aria-label="Life task options">…</button>
     </div>
-    <button id="daily" type="button">Daily note</button>
+    <div class="split">
+      <button id="daily" type="button">Daily note</button>
+      <button id="daily-options" type="button" aria-label="Daily note options">…</button>
+    </div>
     <button id="new" type="button">New note</button>
     <button id="event" type="button">Event</button>
   </div>
@@ -70,6 +73,24 @@
     <div class="buttons">
       <button type="submit">Send</button>
       <button id="task-cancel" type="button">Cancel</button>
+    </div>
+  </form>
+  <form id="daily-form" hidden>
+    <h2>Daily note options</h2>
+    <fieldset>
+      <legend>Which day</legend>
+      <div class="choices">
+        <label><input type="radio" name="day" value="0" checked> <span>Today</span></label>
+        <label><input type="radio" name="day" value="1"> <span>Tomorrow</span></label>
+        <label><input type="radio" name="day" value="2"> <span></span></label>
+        <label><input type="radio" name="day" value="3"> <span></span></label>
+        <label><input type="radio" name="day" value="pick"> <span>Pick a date</span></label>
+      </div>
+      <input id="daily-date" type="date" aria-label="Daily note date" hidden>
+    </fieldset>
+    <div class="buttons">
+      <button type="submit">Send</button>
+      <button id="daily-cancel" type="button">Cancel</button>
     </div>
   </form>
   <form id="event-form" hidden>
@@ -105,7 +126,7 @@
   </details>
   <details id="settings">
     <summary>Settings</summary>
-    <p>EZGrab 1.6. Asana tokens stay on this device.</p>
+    <p>EZGrab 1.7. Asana tokens stay on this device.</p>
     <fieldset id="theme">
       <legend>Colors</legend>
       <label><input type="radio" name="theme" value="light"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.5 1.5M11.5 11.5 13 13M3 13l1.5-1.5M11.5 4.5 13 3"/></svg>Light</label>
